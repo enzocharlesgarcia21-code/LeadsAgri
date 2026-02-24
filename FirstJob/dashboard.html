@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk - Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-left">
+      <div class="brand brand-with-logo">
+        <img src="images/LEADS-Agri-Logo-Vertical-1.png" alt="Leads Agri logo" class="brand-logo">
+        <span class="brand-text">Leads Agri Helpdesk</span>
+      </div>
+      <nav class="nav-links">
+        <button id="navDashboard" class="nav-link active" data-page="dashboard">Dashboard</button>
+        <button id="navRequest" class="nav-link" data-page="request">Request Ticket</button>
+        <button id="navView" class="nav-link" data-page="tickets">View Tickets</button>
+        <button id="navArchived" class="nav-link" data-page="archived">Closed Tickets</button>
+        <button id="navUsers" class="nav-link" data-page="users">User Management</button>
+      </nav>
+    </div>
+    <div class="navbar-right">
+      <div id="navNotifications" class="nav-notifications hidden">
+        <button id="notificationBtn" class="notif-btn" type="button">
+          <svg class="notif-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15 17h5l-1.4-1.4A3.6 3.6 0 0 1 18 13V10a6 6 0 0 0-12 0v3c0 1-.4 1.9-1.6 2.6L3 17h5m7 0a3 3 0 1 1-6 0h6z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span id="notifCount" class="notif-badge">0</span>
+        </button>
+        <div id="notifDropdown" class="notif-dropdown">
+          <div class="notif-header">Notifications</div>
+          <div id="notifList" class="notif-list">
+            <p class="no-notif">No notifications</p>
+          </div>
+        </div>
+      </div>
+      <div id="accountDropdown" class="account-dropdown hidden">
+        <button id="accountButton" class="btn ghost account-btn" type="button">
+          <span id="accountEmailLabel"></span>
+          <span class="account-caret">▼</span>
+        </button>
+        <div id="accountMenu" class="account-menu">
+          <button class="account-menu-item" data-account-action="logout" type="button">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="dashboardSection" class="page-section active">
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <div class="dashboard-greeting">
+            <h1 id="dashboardGreeting" class="dashboard-greeting-title"></h1>
+            <p id="dashboardDepartment" class="dashboard-greeting-department"></p>
+            <p class="dashboard-greeting-subtitle">Here’s an overview of your helpdesk activity.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-section" id="myAssignedSection">
+          <div class="card">
+            <div class="card-header">
+              <h2>My Assigned Tickets</h2>
+            </div>
+            <div id="myAssignedEmpty" class="muted-text hidden">You have no assigned tickets.</div>
+            <div id="myAssignedTableWrapper" class="table-wrapper recent-table-wrapper">
+              <table class="table recent-table" id="myAssignedTicketsTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Subject</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>SLA Remaining</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="slaMonitorSection" class="dashboard-section">
+          <div id="slaMonitorCard" class="card sla-monitor-card">
+            <div class="card-header sla-monitor-header">
+              <div>
+                <h2 class="section-title">SLA Monitor</h2>
+                <p class="card-subtitle">Real-time view of SLA performance across active tickets.</p>
+              </div>
+              <div id="slaMonitorOverallStatus" class="sla-monitor-pill"></div>
+            </div>
+            <div class="sla-monitor-grid">
+              <div class="sla-monitor-metric">
+                <div class="sla-monitor-label">Overdue tickets</div>
+                <div id="slaOverdueCount" class="sla-monitor-value">0</div>
+              </div>
+              <div class="sla-monitor-metric">
+                <div class="sla-monitor-label">Nearing SLA deadline</div>
+                <div id="slaNearingCount" class="sla-monitor-value">0</div>
+              </div>
+              <div class="sla-monitor-metric">
+                <div class="sla-monitor-label">Critical open tickets</div>
+                <div id="slaCriticalOpenCount" class="sla-monitor-value">0</div>
+              </div>
+            </div>
+            <div id="slaMonitorMessage" class="sla-monitor-message"></div>
+          </div>
+        </div>
+
+        <div class="cards-row kpi-row">
+          <div class="card stat-card stat-card-total">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon-total">📊</div>
+              <div class="stat-label">Total Tickets</div>
+            </div>
+            <div id="statTotal" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card stat-card-open">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon-open">🔴</div>
+              <div class="stat-label">Open</div>
+            </div>
+            <div id="statOpen" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card stat-card-progress">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon-progress">🔄</div>
+              <div class="stat-label">In Progress</div>
+            </div>
+            <div id="statInProgress" class="stat-value">0</div>
+          </div>
+          <div class="card stat-card stat-card-resolved">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon-resolved">✅</div>
+              <div class="stat-label">Resolved</div>
+            </div>
+            <div id="statResolved" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="dashboard-section" id="analyticsSection">
+          <div class="section-header">
+            <h2 class="section-title">Ticket Analytics</h2>
+            <div class="section-divider"></div>
+          </div>
+          <div class="cards-row analytics-row">
+            <div class="card analytics-card">
+              <div class="card-header">
+                <div>
+                  <h3>Tickets by Status</h3>
+                  <p class="card-subtitle">Distribution of tickets by current workflow stage.</p>
+                </div>
+              </div>
+              <canvas id="statusChart" height="210"></canvas>
+            </div>
+            <div class="card analytics-card">
+              <div class="card-header">
+                <div>
+                  <h3>Tickets by Priority</h3>
+                  <p class="card-subtitle">Priority breakdown for active tickets.</p>
+                </div>
+              </div>
+              <canvas id="priorityChart" height="210"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Recent Tickets</h2>
+              <button type="button" class="link-button view-all-link" data-page-target="tickets">View all</button>
+            </div>
+            <div class="table-wrapper recent-table-wrapper">
+              <table class="table recent-table" id="recentTicketsTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Subject</th>
+                    <th>SLA Deadline</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="usersSection" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>User Management</h2>
+        </div>
+        <div class="user-management-section">
+          <div class="user-management-header">
+            <div class="user-management-title">
+              <span class="user-management-icon">🛠</span>
+              <span>IT Users</span>
+            </div>
+            <span id="itUsersCount" class="user-management-count-badge">0</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="table" id="itUsersTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>IT Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="user-management-divider"></div>
+        <div class="user-management-section">
+          <div class="user-management-header">
+            <div class="user-management-title">
+              <span class="user-management-icon">👥</span>
+              <span>Other Departments</span>
+            </div>
+            <span id="otherUsersCount" class="user-management-count-badge">0</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="table" id="otherUsersTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Department</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="requestSection" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Request Ticket</h2>
+        </div>
+        <form id="ticketForm" class="form">
+          <div class="form-section">
+            <h3 class="form-section-title">Request Information</h3>
+            <div class="form-group">
+              <label>Department</label>
+              <div id="ticketDepartmentDisplay" class="detail-value"></div>
+            </div>
+            <div class="form-group">
+              <label for="issueCategory">Category<span class="required">*</span></label>
+              <select id="issueCategory">
+                <option value="">Select category</option>
+                <option value="account">Account &amp; Access</option>
+                <option value="network">Network Issues</option>
+                <option value="hardware">Hardware Issues</option>
+                <option value="software">Software Issues</option>
+                <option value="service">Service &amp; Requests</option>
+              </select>
+              <div id="issueCategoryError" class="error-text"></div>
+            </div>
+            <div class="form-group">
+              <label for="issueType">Sub-Category / Issue Type<span class="required">*</span></label>
+              <select id="issueType" disabled>
+                <option value="">Select category first</option>
+              </select>
+              <div id="issueTypeError" class="error-text"></div>
+              <div id="issueTypeOtherContainer" class="other-issue-container">
+                <label for="issueTypeOther">Specify Issue<span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="issueTypeOther"
+                  placeholder="Please describe your issue"
+                >
+                <div id="issueTypeOtherError" class="error-text"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-title">Impact &amp; Urgency</h3>
+            <div class="form-group">
+              <label for="ticketImpact">Impact<span class="required">*</span></label>
+              <select id="ticketImpact">
+                <option value="">Select impact</option>
+                <option value="Only me">Only me</option>
+                <option value="My team">My team</option>
+                <option value="Whole department">Whole department</option>
+                <option value="Entire company">Entire company</option>
+              </select>
+              <div id="impactError" class="error-text"></div>
+            </div>
+            <div class="form-group">
+              <label for="ticketUrgency">Urgency<span class="required">*</span></label>
+              <select id="ticketUrgency">
+                <option value="">Select urgency</option>
+                <option value="Low – Work not affected">Low – Work not affected</option>
+                <option value="Medium – Work slowed">Medium – Work slowed</option>
+                <option value="High – Work stopped">High – Work stopped</option>
+              </select>
+              <div id="urgencyError" class="error-text"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-title">Ticket Details</h3>
+            <div class="form-group">
+              <label for="ticketDescription">Detailed Description<span class="required">*</span></label>
+              <textarea id="ticketDescription" rows="4" placeholder="Describe the issue in detail..."></textarea>
+              <div id="ticketDescriptionError" class="error-text"></div>
+            </div>
+            <div class="form-group">
+              <label for="ticketAttachment">Attachment (optional)</label>
+              <input type="file" id="ticketAttachment">
+              <div id="ticketAttachmentName" class="attachment-name"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="ticketSubmitButton" class="btn primary" disabled>Submit Ticket</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="ticketsSection" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Tickets</h2>
+        </div>
+        <div class="filters-row">
+          <div class="form-group inline">
+            <label for="searchInput">Search</label>
+            <input type="text" id="searchInput" placeholder="Search by ID or subject">
+          </div>
+          <div class="form-group inline">
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="">All</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div class="form-group inline">
+            <label for="priorityFilter">Priority</label>
+            <select id="priorityFilter">
+              <option value="">All</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div class="form-group inline">
+            <label for="dateSort">Sort by Date</label>
+            <select id="dateSort">
+              <option value="desc">Newest first</option>
+              <option value="asc">Oldest first</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="table" id="ticketsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Department</th>
+                <th>Created By</th>
+                <th>SLA Deadline</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="archivedSection" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Closed Tickets</h2>
+        </div>
+        <div class="filters-row">
+          <div class="form-group inline">
+            <label for="archivedSearchInput">Search</label>
+            <input
+              type="text"
+              id="archivedSearchInput"
+              placeholder="Search by ID or subject"
+            >
+          </div>
+          <div class="form-group inline">
+            <label for="archivedStatusFilter">Status</label>
+            <select id="archivedStatusFilter">
+              <option value="">All</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div class="form-group inline">
+            <label for="archivedPriorityFilter">Priority</label>
+            <select id="archivedPriorityFilter">
+              <option value="">All</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-group inline">
+            <label for="archivedDateSort">Sort by Date</label>
+            <select id="archivedDateSort">
+              <option value="desc">Newest first</option>
+              <option value="asc">Oldest first</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="table" id="archivedTicketsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Department</th>
+                <th>SLA Deadline</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ticketDetailsOverlay" class="modal-backdrop hidden">
+    <div class="modal modal-wide">
+      <div class="modal-header ticket-header">
+        <div class="ticket-header-main">
+          <div class="ticket-header-title-group">
+            <h2 id="ticketDetailsTitle" class="ticket-header-title">Ticket Details</h2>
+            <div class="ticket-header-id">
+              <span class="detail-label">Ticket ID</span>
+              <div id="detailId" class="detail-value"></div>
+            </div>
+          </div>
+          <div class="ticket-header-badges">
+            <div id="detailStatus" class="detail-value"></div>
+            <div id="detailPriority" class="detail-value"></div>
+            <div id="detailEscalated" class="detail-value"></div>
+          </div>
+        </div>
+        <button id="closeTicketDetails" class="icon-button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ticket-details-section ticket-info-card">
+          <h3 class="detail-card-title">Ticket Information</h3>
+          <div class="ticket-info-grid">
+            <div class="ticket-info-column">
+              <div class="detail-row">
+                <div class="detail-label">Subject</div>
+                <div id="detailSubject" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Created By</div>
+                <div id="detailCreatedBy" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Created At</div>
+                <div id="detailCreatedAt" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Department</div>
+                <div id="detailDepartment" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Impact</div>
+                <div id="detailImpact" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Urgency</div>
+                <div id="detailUrgency" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Attachment</div>
+                <div id="detailAttachment" class="detail-value"></div>
+              </div>
+            </div>
+            <div class="ticket-info-column">
+              <div class="detail-row">
+                <div class="detail-label">Category</div>
+                <div id="detailCategory" class="detail-value"></div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Last Updated</div>
+                <div class="detail-value muted-text">-</div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Assigned To</div>
+                <div id="detailAssignedTo" class="detail-value"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-details-section sla-card">
+          <h3 class="detail-card-title">SLA Information</h3>
+          <div class="sla-card-grid">
+            <div class="detail-row">
+              <div class="detail-label">SLA Deadline</div>
+              <div id="detailSlaDeadline" class="detail-value"></div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Remaining Time</div>
+              <div id="detailSlaTimer" class="detail-value"></div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">SLA Status</div>
+              <div class="detail-value muted-text">Status indicated by timer and badges</div>
+            </div>
+          </div>
+          <div id="slaProgressContainer" class="sla-progress-container">
+            <div class="sla-progress-bar" id="slaProgressBar"></div>
+          </div>
+          <div class="sla-progress-text" id="slaProgressText"></div>
+        </div>
+
+        <div class="ticket-details-section description-card">
+          <h3 class="detail-card-title">Description</h3>
+          <div class="description-body">
+            <div id="detailDescription" class="detail-value"></div>
+          </div>
+        </div>
+
+        <div id="adminControls" class="ticket-details-section admin-controls-card">
+          <h3 class="detail-card-title">Admin Controls</h3>
+          <div class="admin-controls-grid">
+            <div class="form-group inline">
+              <label for="adminStatusSelect">Status</label>
+              <select id="adminStatusSelect">
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div class="form-group inline">
+              <label for="adminPrioritySelect">Priority</label>
+              <select id="adminPrioritySelect">
+                <option value="Critical">Critical</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div class="form-group inline">
+              <label for="adminAssigneeSelect">Assign To</label>
+              <select id="adminAssigneeSelect">
+                <option value="">Select IT Staff</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adminNotesInput">Resolution / Notes</label>
+            <textarea id="adminNotesInput" rows="3"></textarea>
+          </div>
+          <div class="form-actions admin-actions">
+            <button
+              type="button"
+              id="ticketChatButton"
+              class="btn chat-admin-button hidden"
+            >
+              <span class="chat-admin-icon">💬</span>
+              <span>Chat</span>
+            </button>
+            <button id="adminSaveButton" class="btn primary admin-save-button">Save Changes</button>
+          </div>
+        </div>
+
+        <div id="employeeControls" class="ticket-details-section employee-controls-card">
+          <h3 class="detail-card-title">Follow-up Comment</h3>
+          <div class="form-group">
+            <label for="employeeCommentInput">Comment</label>
+            <textarea id="employeeCommentInput" rows="3"></textarea>
+          </div>
+          <div class="form-actions">
+            <button
+              type="button"
+              id="employeeChatButton"
+              class="btn chat-admin-button hidden"
+            >
+              <span class="chat-admin-icon">💬</span>
+              <span>Chat</span>
+            </button>
+            <button id="employeeAddCommentButton" class="btn primary">Add Comment</button>
+          </div>
+        </div>
+
+        <div class="ticket-details-section activity-card">
+          <h3 class="detail-card-title">Activity</h3>
+          <div id="notesTimeline" class="notes-timeline"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ticketChatPopup" class="chat-popup">
+    <div class="chat-header">
+      <div class="chat-header-main">
+        <div id="chatTicketId" class="chat-ticket-id"></div>
+        <div id="chatTicketSubject" class="chat-ticket-subject"></div>
+      </div>
+      <button type="button" id="ticketChatClose" class="icon-button chat-close-button">&times;</button>
+    </div>
+    <div id="ticketChatMessages" class="chat-body"></div>
+    <div class="chat-footer">
+      <textarea
+        id="ticketChatInput"
+        rows="2"
+        placeholder="Type a message..."
+      ></textarea>
+      <button type="button" id="ticketChatSend" class="btn primary chat-send-button">Send</button>
+    </div>
+  </div>
+
+  <div id="confirmOverlay" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>Confirm Action</h2>
+      <p id="confirmMessage"></p>
+      <div class="form-actions">
+        <button id="confirmCancelButton" class="btn ghost">Cancel</button>
+        <button id="confirmOkButton" class="btn danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

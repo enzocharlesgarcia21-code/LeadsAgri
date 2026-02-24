@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk - Register</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card auth-card-animated">
+      <div class="auth-logo">
+        <img src="images/LEADS-Agri-Logo-Vertical-1.png" alt="Leads Agri logo" class="auth-logo-image">
+        <div class="auth-logo-text">Leads Agri Helpdesk</div>
+      </div>
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-subtitle">Register to submit and track helpdesk tickets.</p>
+      <form id="registerForm">
+        <div class="form-grid register-grid">
+          <div class="form-group">
+            <label for="registerName">Name<span class="required">*</span></label>
+            <input type="text" id="registerName">
+            <div id="registerNameError" class="error-text"></div>
+          </div>
+          <div class="form-group">
+            <label for="registerEmail">Email<span class="required">*</span></label>
+            <input type="email" id="registerEmail">
+            <div id="registerEmailError" class="error-text"></div>
+          </div>
+          <div class="form-group section-gap-top">
+            <label for="registerPassword">Password<span class="required">*</span></label>
+            <input type="password" id="registerPassword">
+            <div id="registerPasswordError" class="error-text"></div>
+          </div>
+          <div class="form-group">
+            <label for="registerConfirmPassword">Re-enter Password<span class="required">*</span></label>
+            <input type="password" id="registerConfirmPassword">
+            <div id="registerConfirmPasswordError" class="error-text"></div>
+          </div>
+          <div class="password-helper-row password-note">
+            <div class="field-helper" id="registerPasswordHelper">
+              Use a strong password (at least 8 characters, including uppercase, lowercase, number, and special character).
+            </div>
+            <div id="registerPasswordStrength" class="success-text"></div>
+          </div>
+          <div class="register-section-label section-title">
+            Work Information
+          </div>
+          <div class="form-group">
+            <label for="registerCompany">Company<span class="required">*</span></label>
+            <select id="registerCompany">
+              <option value="">Select company</option>
+              <option value="FARMEX">FARMEX</option>
+              <option value="FARMASEE">FARMASEE</option>
+              <option value="GPSCI">Golden Primestocks Chemical Inc - GPSCI</option>
+              <option value="LAH">Leads Animal Health - LAH</option>
+              <option value="LEH">Leads Enviromental Health - LEH</option>
+              <option value="LTC">Leads Tech Corporation - LTC</option>
+              <option value="LINGAP">LINGAP LEADS FOUNDATION - Lingap</option>
+              <option value="MHC">Malveda Holdings Corporation - MHC</option>
+              <option value="MPDC">Malveda Properties & Development Corporation - MPDC</option>
+              <option value="PCC">Primestocks Chemical Corporation - PCC</option>
+            </select>
+            <div id="registerCompanyError" class="error-text"></div>
+          </div>
+          <div class="form-group">
+            <label for="registerDepartment">Department<span class="required">*</span></label>
+            <select id="registerDepartment">
+              <option value="">Select department</option>
+              <option value="Accounting">Accounting</option>
+              <option value="Admin">Admin</option>
+              <option value="Bidding">Bidding</option>
+              <option value="HR">HR</option>
+              <option value="IT">IT</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Sales">Sales</option>
+            </select>
+            <div id="registerDepartmentError" class="error-text"></div>
+          </div>
+          <div class="form-actions register-actions">
+            <button type="submit" class="btn primary register-button">Register</button>
+          </div>
+        </div>
+        <div id="registerError" class="error-text"></div>
+      </form>
+      <div class="auth-switch">
+        <button type="button" id="authToLogin" class="link-button">
+          Already have an account? Login
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

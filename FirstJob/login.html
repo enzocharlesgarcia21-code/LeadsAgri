@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk - Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-page">
+  <div class="auth-background-shapes">
+    <div class="auth-shape auth-shape-1"></div>
+    <div class="auth-shape auth-shape-2"></div>
+    <div class="auth-shape auth-shape-3"></div>
+  </div>
+  <div class="auth-container">
+    <div class="auth-card auth-card-animated">
+      <div class="auth-logo">
+        <img src="images/LEADS-Agri-Logo-Vertical-1.png" alt="Leads Agri logo" class="auth-logo-image">
+        <div class="auth-logo-text">Leads Agri Helpdesk</div>
+      </div>
+      <h1 class="auth-title">Sign in</h1>
+      <p class="auth-subtitle">Access your helpdesk dashboard.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-auth-primary" id="loginSubmitButton">
+            <span class="btn-auth-label">Login</span>
+            <span class="btn-auth-spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="loginError" class="error-text"></div>
+      </form>
+      <div class="auth-switch">
+        <a href="register.html" class="link-button">
+          No account? Register here
+        </a>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var form = document.getElementById("loginForm");
+      var button = document.getElementById("loginSubmitButton");
+      if (!form || !button) return;
+      form.addEventListener("submit", function () {
+        button.classList.add("btn-auth-loading");
+      });
+    });
+  </script>
+</body>
+</html>
